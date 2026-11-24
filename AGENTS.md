@@ -27,7 +27,8 @@ Pages from `main`. Follows `dev-docs` (`docs/web.md`, `docs/github.md`).
 
 - Local: `pre-commit run --all-files` (hygiene hooks, betterleaks,
   markdownlint).
-- CI only: super-linter (ESLint, htmlhint, stylelint and more) in
-  `.github/workflows/linter.yml`. Prettier is off on purpose.
+- CI only, never locally: super-linter (Biome lint, ESLint, htmlhint and
+  more) in `.github/workflows/linter.yml`. Prettier and codespell are off
+  on purpose. Biome rules to follow are listed in `dev-docs` `docs/web.md`.
 - Manual: `python3 -m http.server 8000`, open <http://localhost:8000/>, check
   the browser console for CSP errors.
