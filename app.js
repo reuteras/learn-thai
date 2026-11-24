@@ -488,7 +488,7 @@
       const res = await fetch(url, { signal: ctrl.signal });
       if (!res.ok) throw new Error(`http ${res.status}`);
       const data = await res.json();
-      const raw = data && data.responseData && data.responseData.translatedText;
+      const raw = data?.responseData?.translatedText;
       if (Number(data.responseStatus) !== 200 || !raw || /MYMEMORY WARNING/i.test(raw)) throw new Error("quota");
       return decodeEntities(raw).trim();
     } finally {
@@ -603,7 +603,7 @@
     let base = "";
     const join = (txt) => (base ? `${base} ${txt}` : txt).slice(0, 300);
     micBtn.addEventListener("click", () => {
-      if (!active || active.owner !== "sv") base = $("#t-in").value.trim();
+      if (active?.owner !== "sv") base = $("#t-in").value.trim();
       listen("sv", "sv-SE", {
         onStart: () => {
           micBtn.classList.add("listening");
