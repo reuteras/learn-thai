@@ -2,6 +2,10 @@
 <html lang="sv">
   <head>
     <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://api.mymemory.translated.net; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#0f766e" />
@@ -687,21 +691,7 @@
     </style>
   </head>
   <body>
-    <script>
-      /* Sätt tema och textstorlek innan sidan ritas, så att den inte blinkar. */
-      (function () {
-        try {
-          var d = document.documentElement;
-          var t = localStorage.getItem("thai-theme");
-          if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
-          var s = localStorage.getItem("thai-size");
-          if (s === "l" || s === "xl") d.setAttribute("data-size", s);
-          if (localStorage.getItem("thai-rom") === "0") d.className += " no-rom";
-        } catch (e) {
-          /* lagring saknas: använd standard */
-        }
-      })();
-    </script>
+    <script src="theme-init.js"></script>
     <header>
       <h1>Thai för resan<small>Fraser med ljud</small></h1>
       <div class="seg" role="group" aria-label="Jag är">

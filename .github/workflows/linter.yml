@@ -1,0 +1,53 @@
+---
+# Based on dev-docs templates/github/linter.yml, adapted for a static web
+# app (HTML, CSS, JavaScript; no Python, no build). See dev-docs docs/web.md.
+name: Linter
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: super-linter
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Full history so super-linter can find changed files
+          fetch-depth: 0
+
+      - name: Lint code base
+        uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
+        env:
+          DEFAULT_BRANCH: main
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LINTER_RULES_PATH: .
+          MARKDOWN_CONFIG_FILE: .markdownlint.json
+          # Lint the whole repo on pushes to main, only changed files in PRs
+          VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'push' }}
+          # The hooks run locally; markdownlint-cli can't install from git
+          # inside super-linter (EALLOWGIT).
+          VALIDATE_PRE_COMMIT: false
+          VALIDATE_JSCPD: false
+          VALIDATE_NATURAL_LANGUAGE: false
+          # No Prettier: the files are hand-formatted, and Prettier's output
+          # changed between versions (see dev-docs decisions.md)
+          VALIDATE_BIOME_FORMAT: false
+          VALIDATE_CSS_PRETTIER: false
+          VALIDATE_HTML_PRETTIER: false
+          VALIDATE_JAVASCRIPT_PRETTIER: false
+          VALIDATE_JSON_PRETTIER: false
+          VALIDATE_JSONC_PRETTIER: false
+          VALIDATE_MARKDOWN_PRETTIER: false
+          VALIDATE_YAML_PRETTIER: false
