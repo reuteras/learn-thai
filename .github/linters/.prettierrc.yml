@@ -1,4 +1,0 @@
----
-# Wide print width keeps formatting identical across Prettier versions
-# (older versions count Thai combining characters differently when wrapping).
-printWidth: 1000
