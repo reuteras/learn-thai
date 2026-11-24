@@ -386,6 +386,65 @@
         justify-content: center;
         gap: 2px;
       }
+      textarea#t-in {
+        width: 100%;
+        min-height: 96px;
+        resize: vertical;
+        font: inherit;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--text);
+      }
+      .t-opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .t-opts label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .t-opts input {
+        width: 20px;
+        height: 20px;
+      }
+      .t-result .th {
+        font-size: 1.6rem;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .t-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .t-error {
+        color: var(--bad);
+      }
+      .btn.listening {
+        background: var(--bad);
+        color: #fff;
+        animation: pulse 1.2s infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.7;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn.listening {
+          animation: none;
+        }
+      }
+      .btn[disabled] {
+        opacity: 0.6;
+      }
       nav button span {
         font-size: 1.35rem;
         line-height: 1;
@@ -477,6 +536,27 @@
         <div id="list"></div>
       </section>
 
+      <!-- ÖVERSÄTT -->
+      <section id="tab-translate" hidden>
+        <h2>Översätt egen mening</h2>
+        <div class="note">
+          Automatisk översättning kan bli fel. Kontrollera viktiga meningar (allergier, nödsituationer) med en person. Texten du skriver skickas till tjänsten MyMemory för översättning. Vid inspelning hanteras ljudet av webbläsarens taligenkänning (t.ex. Google i Chrome eller Apple i Safari).
+        </div>
+        <label for="t-in" class="muted">Skriv på svenska:</label>
+        <textarea id="t-in" maxlength="300" placeholder="t.ex. Kan vi få ett bord på terrassen?" lang="sv"></textarea>
+        <div class="t-opts">
+          <label><input type="checkbox" id="t-polite" checked /> Lägg till ครับ/ค่ะ</label>
+          <label><input type="checkbox" id="t-slow" /> Spela långsammare</label>
+        </div>
+        <button class="btn" id="t-go">Översätt</button>
+        <div class="card t-result" id="t-out" hidden aria-live="polite"></div>
+
+        <h2>Förstå thai: spela in och få svenska</h2>
+        <p class="muted" id="rec-support">Tryck på knappen, låt personen tala thai nära mikrofonen och få texten på svenska.</p>
+        <button class="btn" id="rec-btn">🎤 Spela in thai</button>
+        <div class="card t-result" id="rec-out" hidden aria-live="polite"></div>
+      </section>
+
       <!-- ÖVA -->
       <section id="tab-quiz" hidden>
         <h2>Övningsquiz</h2>
@@ -494,6 +574,7 @@
     <nav role="tablist" aria-label="Huvudmeny">
       <button role="tab" id="n-learn" aria-selected="true" data-tab="learn"><span>📖</span>Lär dig</button>
       <button role="tab" id="n-phrases" aria-selected="false" data-tab="phrases"><span>💬</span>Fraser</button>
+      <button role="tab" id="n-translate" aria-selected="false" data-tab="translate"><span>🌐</span>Översätt</button>
       <button role="tab" id="n-quiz" aria-selected="false" data-tab="quiz"><span>🎯</span>Öva</button>
     </nav>
 
@@ -733,7 +814,7 @@
           const u = new SpeechSynthesisUtterance(text);
           u.lang = "th-TH";
           if (voice) u.voice = voice;
-          u.rate = $("#slow").checked ? 0.6 : 0.9;
+          u.rate = $("#slow").checked || $("#t-slow").checked ? 0.6 : 0.9;
           if (el) {
             el.classList.add("playing");
             u.onend = u.onerror = () => el.classList.remove("playing");
@@ -862,9 +943,172 @@
         $("#next").onclick = newQuestion;
         $("#q-play").onclick = () => quizItem && speak(thai(quizItem));
 
+        /* ---------- Översätt ---------- */
+        const decodeEntities = (t) => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
+        let translating = false;
+
+        function withParticle(text, question) {
+          if (/(ครับ|ค่ะ|คะ|นะคะ|นะครับ)[\s.!?]*$/.test(text)) return text;
+          const g = GENDER[gender];
+          return text.replace(/[\s.!?]+$/, "") + (question ? g.q[0] : g.k[0]);
+        }
+
+        async function mmTranslate(text, pair) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
+          try {
+            const url = "https://api.mymemory.translated.net/get?langpair=" + pair + "&q=" + encodeURIComponent(text);
+            const res = await fetch(url, { signal: ctrl.signal });
+            if (!res.ok) throw new Error("http " + res.status);
+            const data = await res.json();
+            const raw = data && data.responseData && data.responseData.translatedText;
+            if (Number(data.responseStatus) !== 200 || !raw || /MYMEMORY WARNING/i.test(raw)) {
+              throw new Error("quota");
+            }
+            return decodeEntities(raw).trim();
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        function translateError(err) {
+          if (err.name === "AbortError") return "Översättningen tog för lång tid.";
+          if (err.message === "quota") return "Översättningstjänsten svarade inte just nu (gratisgränsen kan vara nådd). Försök igen senare.";
+          return "Kunde inte översätta. Kontrollera internetanslutningen och försök igen.";
+        }
+
+        async function translate() {
+          const input = $("#t-in").value.trim();
+          const out = $("#t-out");
+          if (!input || translating) return;
+          translating = true;
+          $("#t-go").disabled = true;
+          $("#t-go").textContent = "Översätter…";
+          out.hidden = false;
+          out.innerHTML = '<p class="muted">Hämtar översättning…</p>';
+          try {
+            let th = await mmTranslate(input, "sv|th");
+            if ($("#t-polite").checked) th = withParticle(th, /\?\s*$/.test(input));
+            out.innerHTML =
+              '<a href="#" class="th say" role="button" data-say="' + esc(th) + '">' + esc(th) + "</a>" +
+              '<div class="t-actions"><button class="chip" id="t-play">🔊 Lyssna</button>' +
+              '<button class="chip" id="t-copy">Kopiera</button></div>' +
+              '<p class="muted" style="margin: 10px 0 0">Ungefärlig maskinöversättning, uttal saknas.</p>';
+            speak(th);
+          } catch (err) {
+            out.innerHTML = '<p class="t-error">' + esc(translateError(err)) + "</p>";
+          } finally {
+            translating = false;
+            $("#t-go").disabled = false;
+            $("#t-go").textContent = "Översätt";
+          }
+        }
+        $("#t-go").onclick = translate;
+        $("#t-in").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            translate();
+          }
+        });
+        $("#t-out").addEventListener("click", (e) => {
+          const th = $("#t-out .th");
+          if (!th) return;
+          if (e.target.closest("#t-play")) speak(th.dataset.say, th);
+          if (e.target.closest("#t-copy")) {
+            const b = e.target.closest("#t-copy");
+            (navigator.clipboard ? navigator.clipboard.writeText(th.dataset.say) : Promise.reject()).then(
+              () => (b.textContent = "Kopierat ✓"),
+              () => (b.textContent = "Kunde inte kopiera"),
+            );
+          }
+        });
+
+        /* ---------- Spela in thai -> svenska ---------- */
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recog = null;
+        const recBtn = $("#rec-btn");
+        const recOut = $("#rec-out");
+
+        function recStop() {
+          recBtn.classList.remove("listening");
+          recBtn.textContent = "🎤 Spela in thai";
+        }
+
+        function recShow(thaiText, html) {
+          recOut.hidden = false;
+          recOut.innerHTML = (thaiText ? '<p class="muted" style="margin: 0 0 6px">Thai: <span class="th" style="display: inline; font-size: 1.1rem">' + esc(thaiText) + "</span></p>" : "") + html;
+        }
+
+        if (!SR) {
+          recBtn.disabled = true;
+          $("#rec-support").textContent = "Din webbläsare stöder inte taligenkänning. Prova Chrome, Edge eller Safari.";
+        } else {
+          recBtn.onclick = () => {
+            if (recog) {
+              recog.stop();
+              return;
+            }
+            if (synth) synth.cancel();
+            recog = new SR();
+            recog.lang = "th-TH";
+            recog.interimResults = true;
+            recog.maxAlternatives = 1;
+            let finalText = "";
+            let heard = "";
+            let failed = false;
+            recog.onstart = () => {
+              recBtn.classList.add("listening");
+              recBtn.textContent = "⏹ Lyssnar… tryck för att stoppa";
+              recShow("", '<p class="muted">Lyssnar…</p>');
+            };
+            recog.onresult = (e) => {
+              heard = "";
+              for (let k = e.resultIndex; k < e.results.length; k++) {
+                if (e.results[k].isFinal) finalText += e.results[k][0].transcript;
+                else heard += e.results[k][0].transcript;
+              }
+              recShow(finalText + heard, '<p class="muted">Lyssnar…</p>');
+            };
+            recog.onerror = (e) => {
+              failed = true;
+              const msgs = {
+                "not-allowed": "Mikrofonen är blockerad. Tillåt mikrofon för sidan i webbläsarens inställningar.",
+                "service-not-allowed": "Mikrofonen är blockerad. Tillåt mikrofon för sidan i webbläsarens inställningar.",
+                "no-speech": "Jag hörde inget. Försök igen närmare mikrofonen.",
+                "audio-capture": "Hittade ingen mikrofon.",
+                network: "Taligenkänningen behöver internet. Kontrollera anslutningen.",
+              };
+              recShow("", '<p class="t-error">' + esc(msgs[e.error] || "Taligenkänningen misslyckades (" + e.error + ").") + "</p>");
+            };
+            recog.onend = async () => {
+              recog = null;
+              recStop();
+              const text = (finalText || heard).trim();
+              if (failed) return;
+              if (!text) {
+                recShow("", '<p class="t-error">Jag hörde inget. Försök igen närmare mikrofonen.</p>');
+                return;
+              }
+              recShow(text, '<p class="muted">Översätter…</p>');
+              try {
+                const sv = await mmTranslate(text, "th|sv");
+                recShow(text, '<span class="th" style="font-size: 1.4rem">' + esc(sv) + '</span><p class="muted" style="margin: 10px 0 0">Ungefärlig maskinöversättning. Kontrollera viktiga saker med personen.</p>');
+              } catch (err) {
+                recShow(text, '<p class="t-error">' + esc(translateError(err)) + "</p>");
+              }
+            };
+            try {
+              recog.start();
+            } catch {
+              recog = null;
+              recStop();
+            }
+          };
+        }
+
         /* ---------- Flikar ---------- */
         function show(tab) {
-          for (const t of ["learn", "phrases", "quiz"]) {
+          for (const t of ["learn", "phrases", "translate", "quiz"]) {
             $("#tab-" + t).hidden = t !== tab;
             $("#n-" + t).setAttribute("aria-selected", t === tab);
           }
