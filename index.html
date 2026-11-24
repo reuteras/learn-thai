@@ -386,6 +386,50 @@
         justify-content: center;
         gap: 2px;
       }
+      textarea#t-in {
+        width: 100%;
+        min-height: 96px;
+        resize: vertical;
+        font: inherit;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--text);
+      }
+      .t-opts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin: 8px 0 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .t-opts label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .t-opts input {
+        width: 20px;
+        height: 20px;
+      }
+      .t-result .th {
+        font-size: 1.6rem;
+        display: block;
+        margin-bottom: 8px;
+      }
+      .t-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .t-error {
+        color: var(--bad);
+      }
+      .btn[disabled] {
+        opacity: 0.6;
+      }
       nav button span {
         font-size: 1.35rem;
         line-height: 1;
@@ -477,6 +521,22 @@
         <div id="list"></div>
       </section>
 
+      <!-- ÖVERSÄTT -->
+      <section id="tab-translate" hidden>
+        <h2>Översätt egen mening</h2>
+        <div class="note">
+          Automatisk översättning kan bli fel. Kontrollera viktiga meningar (allergier, nödsituationer) med en person. Texten du skriver skickas till tjänsten MyMemory för översättning.
+        </div>
+        <label for="t-in" class="muted">Skriv på svenska:</label>
+        <textarea id="t-in" maxlength="300" placeholder="t.ex. Kan vi få ett bord på terrassen?" lang="sv"></textarea>
+        <div class="t-opts">
+          <label><input type="checkbox" id="t-polite" checked /> Lägg till ครับ/ค่ะ</label>
+          <label><input type="checkbox" id="t-slow" /> Spela långsammare</label>
+        </div>
+        <button class="btn" id="t-go">Översätt</button>
+        <div class="card t-result" id="t-out" hidden aria-live="polite"></div>
+      </section>
+
       <!-- ÖVA -->
       <section id="tab-quiz" hidden>
         <h2>Övningsquiz</h2>
@@ -494,6 +554,7 @@
     <nav role="tablist" aria-label="Huvudmeny">
       <button role="tab" id="n-learn" aria-selected="true" data-tab="learn"><span>📖</span>Lär dig</button>
       <button role="tab" id="n-phrases" aria-selected="false" data-tab="phrases"><span>💬</span>Fraser</button>
+      <button role="tab" id="n-translate" aria-selected="false" data-tab="translate"><span>🌐</span>Översätt</button>
       <button role="tab" id="n-quiz" aria-selected="false" data-tab="quiz"><span>🎯</span>Öva</button>
     </nav>
 
@@ -733,7 +794,7 @@
           const u = new SpeechSynthesisUtterance(text);
           u.lang = "th-TH";
           if (voice) u.voice = voice;
-          u.rate = $("#slow").checked ? 0.6 : 0.9;
+          u.rate = $("#slow").checked || $("#t-slow").checked ? 0.6 : 0.9;
           if (el) {
             el.classList.add("playing");
             u.onend = u.onerror = () => el.classList.remove("playing");
@@ -862,9 +923,77 @@
         $("#next").onclick = newQuestion;
         $("#q-play").onclick = () => quizItem && speak(thai(quizItem));
 
+        /* ---------- Översätt ---------- */
+        const decodeEntities = (t) => new DOMParser().parseFromString(t, "text/html").documentElement.textContent;
+        let translating = false;
+
+        function withParticle(text, question) {
+          if (/(ครับ|ค่ะ|คะ|นะคะ|นะครับ)[\s.!?]*$/.test(text)) return text;
+          const g = GENDER[gender];
+          return text.replace(/[\s.!?]+$/, "") + (question ? g.q[0] : g.k[0]);
+        }
+
+        async function translate() {
+          const input = $("#t-in").value.trim();
+          const out = $("#t-out");
+          if (!input || translating) return;
+          translating = true;
+          $("#t-go").disabled = true;
+          $("#t-go").textContent = "Översätter…";
+          out.hidden = false;
+          out.innerHTML = '<p class="muted">Hämtar översättning…</p>';
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
+          try {
+            const url = "https://api.mymemory.translated.net/get?langpair=sv|th&q=" + encodeURIComponent(input);
+            const res = await fetch(url, { signal: ctrl.signal });
+            if (!res.ok) throw new Error("http " + res.status);
+            const data = await res.json();
+            const raw = data && data.responseData && data.responseData.translatedText;
+            if (Number(data.responseStatus) !== 200 || !raw || /MYMEMORY WARNING/i.test(raw)) {
+              throw new Error("quota");
+            }
+            let th = decodeEntities(raw).trim();
+            if ($("#t-polite").checked) th = withParticle(th, /\?\s*$/.test(input));
+            out.innerHTML =
+              '<a href="#" class="th say" role="button" data-say="' + esc(th) + '">' + esc(th) + "</a>" +
+              '<div class="t-actions"><button class="chip" id="t-play">🔊 Lyssna</button>' +
+              '<button class="chip" id="t-copy">Kopiera</button></div>' +
+              '<p class="muted" style="margin: 10px 0 0">Ungefärlig maskinöversättning, uttal saknas.</p>';
+            speak(th);
+          } catch (err) {
+            const msg = err.name === "AbortError" ? "Översättningen tog för lång tid." : err.message === "quota" ? "Översättningstjänsten svarade inte just nu (gratisgränsen kan vara nådd). Försök igen senare." : "Kunde inte översätta. Kontrollera internetanslutningen och försök igen.";
+            out.innerHTML = '<p class="t-error">' + esc(msg) + "</p>";
+          } finally {
+            clearTimeout(timer);
+            translating = false;
+            $("#t-go").disabled = false;
+            $("#t-go").textContent = "Översätt";
+          }
+        }
+        $("#t-go").onclick = translate;
+        $("#t-in").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            translate();
+          }
+        });
+        $("#t-out").addEventListener("click", (e) => {
+          const th = $("#t-out .th");
+          if (!th) return;
+          if (e.target.closest("#t-play")) speak(th.dataset.say, th);
+          if (e.target.closest("#t-copy")) {
+            const b = e.target.closest("#t-copy");
+            (navigator.clipboard ? navigator.clipboard.writeText(th.dataset.say) : Promise.reject()).then(
+              () => (b.textContent = "Kopierat ✓"),
+              () => (b.textContent = "Kunde inte kopiera"),
+            );
+          }
+        });
+
         /* ---------- Flikar ---------- */
         function show(tab) {
-          for (const t of ["learn", "phrases", "quiz"]) {
+          for (const t of ["learn", "phrases", "translate", "quiz"]) {
             $("#tab-" + t).hidden = t !== tab;
             $("#n-" + t).setAttribute("aria-selected", t === tab);
           }

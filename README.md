@@ -6,3 +6,4 @@ Mobilanpassad webbsida med grundläggande thailändska för restaurang och hotel
 - Ca 130 fraser med thailändsk text, uttal och uppläsning (webbläsarens text-till-tal, `th-TH`).
 - Växla Man/Kvinna så anpassas artighetsord (ครับ/ค่ะ) och "jag".
 - Sök, kategorier och en enkel quiz.
+- Fliken Översätt: skriv en egen svensk mening och få en ungefärlig thailändsk översättning som kan läsas upp. Översättningen hämtas från MyMemory (`api.mymemory.translated.net`) direkt från webbläsaren, så texten skickas till den tjänsten.
