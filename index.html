@@ -12,21 +12,6 @@
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Thai" />
-    <script>
-      /* Sätt tema och textstorlek innan sidan ritas, så att den inte blinkar. */
-      (function () {
-        try {
-          var d = document.documentElement;
-          var t = localStorage.getItem("thai-theme");
-          if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
-          var s = localStorage.getItem("thai-size");
-          if (s === "l" || s === "xl") d.setAttribute("data-size", s);
-          if (localStorage.getItem("thai-rom") === "0") d.className += " no-rom";
-        } catch (e) {
-          /* lagring saknas: använd standard */
-        }
-      })();
-    </script>
     <style>
       :root {
         color-scheme: light dark;
@@ -700,10 +685,23 @@
         outline-offset: 2px;
       }
     </style>
-    <script src="data.js" defer></script>
-    <script src="app.js" defer></script>
   </head>
   <body>
+    <script>
+      /* Sätt tema och textstorlek innan sidan ritas, så att den inte blinkar. */
+      (function () {
+        try {
+          var d = document.documentElement;
+          var t = localStorage.getItem("thai-theme");
+          if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
+          var s = localStorage.getItem("thai-size");
+          if (s === "l" || s === "xl") d.setAttribute("data-size", s);
+          if (localStorage.getItem("thai-rom") === "0") d.className += " no-rom";
+        } catch (e) {
+          /* lagring saknas: använd standard */
+        }
+      })();
+    </script>
     <header>
       <h1>Thai för resan<small>Fraser med ljud</small></h1>
       <div class="seg" role="group" aria-label="Jag är">
@@ -931,5 +929,7 @@
       <button role="tab" id="n-translate" aria-selected="false" data-tab="translate"><span>🌐</span>Översätt</button>
       <button role="tab" id="n-quiz" aria-selected="false" data-tab="quiz"><span>🎯</span>Öva</button>
     </nav>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
   </body>
 </html>
