@@ -95,6 +95,15 @@ ska fungera offline, lägg den i `ASSETS` och höj `CACHE` (t.ex. `thai-v2` →
 
 Instruktioner för kodagenter finns i [AGENTS.md](AGENTS.md).
 
+## Fel och förslag
+
+- Fel, felaktiga översättningar eller uttal: öppna ett
+  [issue](https://github.com/reuteras/learn-thai/issues).
+- Säkerhetsproblem: rapportera privat enligt [SECURITY.md](SECURITY.md),
+  inte som issue.
+- Pull requests med nya eller rättade fraser tas gärna emot. Håll dig till
+  formatet i `data.js`, och se till att CI (super-linter) är grön.
+
 ## Licens
 
 [MIT](LICENSE)
