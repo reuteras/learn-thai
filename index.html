@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Thai för resan</title>
+<meta name="description" content="Grundläggande thailändska för restaurang och hotell – med uttal, ljud och övningar.">
+<style>
+  :root {
+    --bg: #faf8f4; --card: #ffffff; --text: #1d2730; --muted: #5f6b76;
+    --line: #e6e1d8; --accent: #0f766e; --accent-ink: #ffffff; --accent-soft: #d9efec;
+    --warn: #fff4d6; --warn-ink: #6b4a00; --ok: #17803d; --bad: #b42318;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12171b; --card: #1b2227; --text: #eceff1; --muted: #9aa7b1;
+      --line: #2b353c; --accent: #2dd4bf; --accent-ink: #062b27; --accent-soft: #14393a;
+      --warn: #3a2f0f; --warn-ink: #f3d98b; --ok: #4ade80; --bad: #f87171;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Thai", "Thonburi", sans-serif;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky; top: 0; z-index: 10; background: var(--accent); color: var(--accent-ink);
+    padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.15rem; line-height: 1.2; }
+  header h1 small { display: block; font-weight: 400; opacity: .85; font-size: .75rem; }
+  .seg { display: inline-flex; background: rgba(255,255,255,.2); border-radius: 999px; padding: 3px; }
+  .seg button {
+    border: 0; background: transparent; color: inherit; font: inherit; font-size: .85rem;
+    padding: 6px 12px; border-radius: 999px; min-height: 36px;
+  }
+  .seg button[aria-pressed="true"] { background: var(--accent-ink); color: var(--accent); font-weight: 600; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  section[hidden] { display: none; }
+  h2 { font-size: 1.25rem; margin: 20px 0 8px; }
+  h3 { font-size: 1.05rem; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+  .note { background: var(--warn); color: var(--warn-ink); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: .92rem; }
+  .th { font-size: 1.35rem; line-height: 1.4; }
+  .rom { color: var(--accent); font-weight: 600; }
+  .muted { color: var(--muted); }
+  ul { padding-left: 20px; margin: 6px 0; }
+  li { margin-bottom: 4px; }
+
+  /* tones table */
+  .tones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; text-align: center; }
+  .tone { background: var(--accent-soft); border-radius: 10px; padding: 8px 2px; font-size: .8rem; }
+  .tone b { display: block; font-size: 1.15rem; }
+  @media (max-width: 380px) { .tones { grid-template-columns: repeat(3, 1fr); } }
+
+  /* phrases */
+  .tools { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 5; background: var(--bg); padding: 8px 0; }
+  input[type="search"] {
+    width: 100%; font: inherit; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font: inherit; font-size: .9rem; padding: 8px 14px; border-radius: 999px; min-height: 40px;
+  }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .phrase {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    background: var(--card); color: var(--text); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 12px 14px; margin-bottom: 10px; font: inherit; cursor: pointer;
+  }
+  .phrase:active { background: var(--accent-soft); }
+  .phrase .body { flex: 1; min-width: 0; }
+  .phrase .sv { font-weight: 600; }
+  .phrase .th { margin-top: 2px; }
+  .phrase .rom { font-size: 1rem; }
+  .play {
+    flex: none; width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 1.1rem;
+  }
+  .phrase.playing .play { outline: 3px solid var(--accent-soft); }
+  .empty { text-align: center; color: var(--muted); padding: 24px 0; }
+  .slow { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); padding: 4px 2px; }
+  .slow input { width: 20px; height: 20px; }
+
+  /* quiz */
+  .q-prompt { text-align: center; padding: 18px 8px; }
+  .q-prompt .th { font-size: 1.8rem; }
+  .q-prompt .rom { font-size: 1.15rem; display: block; margin-top: 4px; }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    font: inherit; text-align: left; padding: 14px; border-radius: 12px; min-height: 52px;
+    border: 2px solid var(--line); background: var(--card); color: var(--text);
+  }
+  .opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, var(--card)); }
+  .opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 15%, var(--card)); }
+  .btn {
+    font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 14px 18px; min-height: 48px;
+    background: var(--accent); color: var(--accent-ink); width: 100%; margin-top: 12px;
+  }
+  .btn.ghost { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+  .score { text-align: center; color: var(--muted); font-size: .9rem; }
+
+  nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex;
+    background: var(--card); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav button {
+    flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: .78rem;
+    padding: 8px 4px; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  }
+  nav button span { font-size: 1.35rem; line-height: 1; }
+  nav button[aria-selected="true"] { color: var(--accent); font-weight: 700; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Thai för resan<small>Restaurang &amp; hotell</small></h1>
+  <div class="seg" role="group" aria-label="Jag är">
+    <button id="g-m" aria-pressed="true">Man</button>
+    <button id="g-f" aria-pressed="false">Kvinna</button>
+  </div>
+</header>
+
+<main>
+    <div class="note" id="voice-note" hidden>
+      Din enhet verkar sakna en thailändsk röst, så ljudet kan saknas eller låta fel. Installera thailändska under enhetens inställningar för text-till-tal. Uttalet i texten fungerar ändå.
+    </div>
+  <!-- LÄR DIG -->
+  <section id="tab-learn">
+
+    <h2>Börja här: 3 saker som tar dig långt</h2>
+
+    <div class="card">
+      <h3>1. Artighetsordet på slutet</h3>
+      <p>Thailändare avslutar nästan varje mening med ett artighetsord. Det är det viktigaste du lär dig. Det beror på <b>ditt</b> kön, inte på personens du pratar med.</p>
+      <ul>
+        <li>Man: <span class="th">ครับ</span> <span class="rom">khráp</span></li>
+        <li>Kvinna: <span class="th">ค่ะ</span> <span class="rom">khâ</span> (i frågor: <span class="th">คะ</span> <span class="rom">khá</span>)</li>
+      </ul>
+      <p class="muted">Växla Man/Kvinna högst upp så anpassas alla fraser (även ordet för "jag").</p>
+    </div>
+
+    <div class="card">
+      <h3>2. Tonerna</h3>
+      <p>Thai har fem toner. Samma stavelse betyder olika saker beroende på tonhöjd. Du behöver inte bemästra dem – personalen förstår ofta ändå – men lyssna och härma.</p>
+      <div class="tones">
+        <div class="tone"><b>a</b>mellan<br>(jämn)</div>
+        <div class="tone"><b>à</b>låg</div>
+        <div class="tone"><b>â</b>fallande</div>
+        <div class="tone"><b>á</b>hög</div>
+        <div class="tone"><b>ǎ</b>stigande</div>
+      </div>
+      <p class="muted">Frågeordet <span class="rom">mǎi</span> (stigande) gör en mening till en fråga: <i>dâi mǎi?</i> = "går det bra?"</p>
+    </div>
+
+    <div class="card">
+      <h3>3. Tre ord för nästan allt</h3>
+      <ul>
+        <li><span class="th">ขอ</span> <span class="rom">khǎw</span> – "kan jag få…". Säg <i>khǎw</i> + sak.</li>
+        <li><span class="th">ไม่</span> <span class="rom">mâi</span> – "inte". <i>mâi phèt</i> = inte starkt.</li>
+        <li><span class="th">หน่อย</span> <span class="rom">nàwy</span> – "snälla/lite", gör en begäran mjukare.</li>
+      </ul>
+      <p>Exempel: <span class="th">ขอน้ำหน่อย{k}</span> – <span class="rom">khǎw náam nàwy</span> = "kan jag få lite vatten".</p>
+    </div>
+
+    <div class="card">
+      <h3>Hälsa som en lokal</h3>
+      <p>Pressa handflatorna mot varandra framför bröstet och nicka lätt (<i>wai</i>) när du säger <span class="th">สวัสดี{k}</span>. Ett leende och en lugn ton hjälper mer än perfekt uttal. Hotell- och restaurangpersonal wai:ar sällan tillbaka mot gäster – ett leende räcker.</p>
+    </div>
+
+    <div class="card">
+      <h3>Uttalsnyckel</h3>
+      <ul>
+        <li><b>kh, th, ph</b> – med luftpuff (som i svenskans "kall")</li>
+        <li><b>g, dt, bp</b> – utan luftpuff, mellan k/g, t/d, p/b</li>
+        <li><b>aa</b>, <b>ii</b>, <b>uu</b>, <b>oo</b> – långa vokaler</li>
+        <li><b>aw</b> – som svenskans "å" · <b>ue</b> – som "ö" fast med uträckta läppar · <b>ae</b> – som "ä"</li>
+        <li><b>ng</b> – kan stå först i ord, som i "sång"</li>
+      </ul>
+    </div>
+
+    <button class="btn" data-goto="phrases">Till fraserna →</button>
+  </section>
+
+  <!-- FRASER -->
+  <section id="tab-phrases" hidden>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Sök, t.ex. vatten, rum, notan…" aria-label="Sök fraser" autocomplete="off">
+      <div class="chips" id="chips" role="group" aria-label="Kategori"></div>
+      <label class="slow"><input type="checkbox" id="slow"> Spela långsammare</label>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <!-- ÖVA -->
+  <section id="tab-quiz" hidden>
+    <h2>Övningsquiz</h2>
+    <p class="score" id="score"></p>
+    <div class="card q-prompt">
+      <div class="th" id="q-th"></div>
+      <span class="rom" id="q-rom"></span>
+      <button class="chip" id="q-play" style="margin-top:10px">🔊 Lyssna</button>
+    </div>
+    <div class="opts" id="opts"></div>
+    <button class="btn" id="next" hidden>Nästa →</button>
+  </section>
+</main>
+
+<nav role="tablist" aria-label="Huvudmeny">
+  <button role="tab" id="n-learn" aria-selected="true" data-tab="learn"><span>📖</span>Lär dig</button>
+  <button role="tab" id="n-phrases" aria-selected="false" data-tab="phrases"><span>💬</span>Fraser</button>
+  <button role="tab" id="n-quiz" aria-selected="false" data-tab="quiz"><span>🎯</span>Öva</button>
+</nav>
+
+<script>
+(() => {
+  'use strict';
+
+  /* Tokens: {k} = artighetsord (påstående/begäran), {q} = artighetsord i fråga, {me} = "jag" */
+  const GENDER = {
+    m: { k: ['ครับ', 'khráp'], q: ['ครับ', 'khráp'], me: ['ผม', 'phǒm'] },
+    f: { k: ['ค่ะ', 'khâ'],    q: ['คะ', 'khá'],     me: ['ฉัน', 'chǎn'] }
+  };
+
+  /* [svenska, thai, uttal] */
+  const DATA = [
+    { id: 'basic', label: 'Grunder', items: [
+      ['Hej / hejdå', 'สวัสดี{k}', 'sa-wàt-dii {k}'],
+      ['Tack', 'ขอบคุณ{k}', 'khàwp khun {k}'],
+      ['Tack så mycket', 'ขอบคุณมาก{k}', 'khàwp khun mâak {k}'],
+      ['Förlåt / ursäkta', 'ขอโทษ{k}', 'khǎw thôot {k}'],
+      ['Ingen fara / varsågod', 'ไม่เป็นไร{k}', 'mâi bpen rai {k}'],
+      ['Ja (det stämmer)', 'ใช่{k}', 'châi {k}'],
+      ['Nej (det stämmer inte)', 'ไม่ใช่{k}', 'mâi châi {k}'],
+      ['Okej / det går bra', 'ได้{k}', 'dâi {k}'],
+      ['Det går inte', 'ไม่ได้{k}', 'mâi dâi {k}'],
+      ['Jag förstår inte', '{me}ไม่เข้าใจ{k}', '{me} mâi khâo jai {k}'],
+      ['Kan du tala långsammare?', 'พูดช้าๆ ได้ไหม{q}', 'phûut cháa cháa dâi mǎi {q}'],
+      ['Talar du engelska?', 'พูดภาษาอังกฤษได้ไหม{q}', 'phûut phaa-sǎa ang-grìt dâi mǎi {q}'],
+      ['Hur mycket kostar det?', 'เท่าไหร่{q}', 'thâo-rài {q}'],
+      ['Var är toaletten?', 'ห้องน้ำอยู่ที่ไหน{q}', 'hâwng náam yùu thîi-nǎi {q}'],
+      ['Hjälp!', 'ช่วยด้วย', 'chûai dûai']
+    ]},
+    { id: 'food', label: 'Restaurang', items: [
+      ['Bord för två, tack', 'โต๊ะสำหรับสองคน{k}', 'dtó sǎm-ràp sǎwng khon {k}'],
+      ['Kan jag få menyn?', 'ขอเมนูหน่อย{k}', 'khǎw mee-nuu nàwy {k}'],
+      ['Jag tar den här', 'เอาอันนี้{k}', 'ao an níi {k}'],
+      ['Kan jag få vatten?', 'ขอน้ำเปล่าหน่อย{k}', 'khǎw náam bplàao nàwy {k}'],
+      ['Kan jag få en öl?', 'ขอเบียร์หนึ่งขวด{k}', 'khǎw bia nùeng khùat {k}'],
+      ['Med is / utan is', 'ใส่น้ำแข็ง / ไม่ใส่น้ำแข็ง', 'sài náam khǎeng / mâi sài náam khǎeng'],
+      ['Utan socker', 'ไม่ใส่น้ำตาล{k}', 'mâi sài nám-taan {k}'],
+      ['Inte starkt', 'ไม่เผ็ด{k}', 'mâi phèt {k}'],
+      ['Lite starkt', 'เผ็ดนิดหน่อย{k}', 'phèt nít-nàwy {k}'],
+      ['Utan koriander', 'ไม่ใส่ผักชี{k}', 'mâi sài phàk-chii {k}'],
+      ['Jag är vegetarian', '{me}กินมังสวิรัติ{k}', '{me} gin mang-sà-wí-rát {k}'],
+      ['Jag är allergisk mot nötter', '{me}แพ้ถั่ว{k}', '{me} pháe thùa {k}'],
+      ['Jag är allergisk mot skaldjur', '{me}แพ้อาหารทะเล{k}', '{me} pháe aa-hǎan tha-lee {k}'],
+      ['Kan jag få bestick?', 'ขอช้อนส้อมหน่อย{k}', 'khǎw cháwn sâwm nàwy {k}'],
+      ['Kan jag få ätpinnar?', 'ขอตะเกียบหน่อย{k}', 'khǎw dtà-gìap nàwy {k}'],
+      ['Jättegott!', 'อร่อยมาก{k}', 'a-ròi mâak {k}'],
+      ['Kan jag få en till?', 'ขออีกหนึ่ง{k}', 'khǎw ìik nùeng {k}'],
+      ['Ta med hem (take away)', 'ห่อกลับบ้าน{k}', 'hàw glàp bâan {k}'],
+      ['Notan, tack', 'เช็คบิลด้วย{k}', 'chék bin dûai {k}'],
+      ['Tar ni kort?', 'รับบัตรไหม{q}', 'ráp bàt mǎi {q}']
+    ]},
+    { id: 'hotel', label: 'Hotell', items: [
+      ['Jag har en bokning', '{me}จองห้องไว้{k}', '{me} jawng hâwng wái {k}'],
+      ['Finns det några lediga rum?', 'มีห้องว่างไหม{q}', 'mii hâwng wâang mǎi {q}'],
+      ['Rum med en säng', 'ห้องเตียงเดี่ยว{k}', 'hâwng dtiang dìaw {k}'],
+      ['Rum med dubbelsäng', 'ห้องเตียงคู่{k}', 'hâwng dtiang khûu {k}'],
+      ['Hur mycket kostar det per natt?', 'คืนละเท่าไหร่{q}', 'khuen lá thâo-rài {q}'],
+      ['Ingår frukost?', 'รวมอาหารเช้าไหม{q}', 'ruam aa-hǎan cháao mǎi {q}'],
+      ['När serveras frukost?', 'อาหารเช้ากี่โมง{q}', 'aa-hǎan cháao gìi moong {q}'],
+      ['Vad är wifi-lösenordet?', 'รหัสไวไฟคืออะไร{q}', 'rá-hàt wai-fai khuue a-rai {q}'],
+      ['Kan jag lämna bagaget?', 'ฝากกระเป๋าได้ไหม{q}', 'fàak grà-bpǎo dâi mǎi {q}'],
+      ['Kan du ringa en taxi?', 'เรียกแท็กซี่ให้หน่อย{k}', 'rîak ték-sîi hâi nàwy {k}'],
+      ['Kan jag få en extra handduk?', 'ขอผ้าเช็ดตัวเพิ่มหน่อย{k}', 'khǎw phâa chét dtua phôem nàwy {k}'],
+      ['Kan jag få ett nytt nyckelkort?', 'ขอคีย์การ์ดใบใหม่{k}', 'khǎw khii-gáat bai mài {k}'],
+      ['Städa rummet, tack', 'ช่วยทำความสะอาดห้องหน่อย{k}', 'chûai tham khwaam sa-àat hâwng nàwy {k}'],
+      ['Ingen städning behövs', 'ไม่ต้องทำความสะอาด{k}', 'mâi dtâng tham khwaam sa-àat {k}'],
+      ['Luftkonditioneringen är inte kall', 'แอร์ไม่เย็น{k}', 'ae mâi yen {k}'],
+      ['Det finns inget varmvatten', 'น้ำร้อนไม่ไหล{k}', 'náam ráwn mâi lǎi {k}'],
+      ['Jag vill checka ut', 'เช็คเอาท์{k}', 'chék áo {k}']
+    ]},
+    { id: 'num', label: 'Siffror', items: [
+      ['0', 'ศูนย์', 'sǔun'],
+      ['1', 'หนึ่ง', 'nùeng'],
+      ['2', 'สอง', 'sǎwng'],
+      ['3', 'สาม', 'sǎam'],
+      ['4', 'สี่', 'sìi'],
+      ['5', 'ห้า', 'hâa'],
+      ['6', 'หก', 'hòk'],
+      ['7', 'เจ็ด', 'jèt'],
+      ['8', 'แปด', 'bpàet'],
+      ['9', 'เก้า', 'gâao'],
+      ['10', 'สิบ', 'sìp'],
+      ['11', 'สิบเอ็ด', 'sìp èt'],
+      ['20', 'ยี่สิบ', 'yîi-sìp'],
+      ['50', 'ห้าสิบ', 'hâa-sìp'],
+      ['100', 'หนึ่งร้อย', 'nùeng ráwy'],
+      ['1 000', 'หนึ่งพัน', 'nùeng phan']
+    ]},
+    { id: 'help', label: 'Nödfall', items: [
+      ['Hjälp!', 'ช่วยด้วย', 'chûai dûai'],
+      ['Jag behöver en läkare', '{me}ต้องการหมอ{k}', '{me} dtâwng-gaan mǎw {k}'],
+      ['Ring ambulans', 'เรียกรถพยาบาลหน่อย{k}', 'rîak rót phá-yaa-baan nàwy {k}'],
+      ['Jag har tappat bort min väska', '{me}ทำกระเป๋าหาย{k}', '{me} tham grà-bpǎo hǎai {k}'],
+      ['Jag mår dåligt', '{me}ไม่สบาย{k}', '{me} mâi sa-baai {k}'],
+      ['Var är apoteket?', 'ร้านขายยาอยู่ที่ไหน{q}', 'ráan khǎai yaa yùu thîi-nǎi {q}']
+    ]}
+  ];
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const store = {
+    get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+  };
+
+  let gender = store.get('thai-gender', 'm');
+  if (!GENDER[gender]) gender = 'm';
+  let cat = 'all';
+
+  const fill = (txt, idx) => txt.replace(/\{(k|q|me)\}/g, (_, t) => GENDER[gender][t][idx]).replace(/ +/g, ' ').trim();
+  const thai = p => fill(p[1], 0);
+  const rom  = p => fill(p[2], 1);
+
+  /* ---------- Ljud ---------- */
+  const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+  let voice = null;
+  function pickVoice() {
+    if (!synth) return;
+    const vs = synth.getVoices();
+    voice = vs.find(v => /^th/i.test(v.lang)) || null;
+    if (vs.length) $('#voice-note').hidden = !!voice;
+  }
+  if (synth) {
+    pickVoice();
+    synth.addEventListener?.('voiceschanged', pickVoice);
+    setTimeout(() => { if (!voice) $('#voice-note').hidden = false; }, 1500);
+  } else {
+    $('#voice-note').hidden = false;
+  }
+  function speak(text, el) {
+    if (!synth) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'th-TH';
+    if (voice) u.voice = voice;
+    u.rate = $('#slow').checked ? 0.6 : 0.9;
+    if (el) {
+      el.classList.add('playing');
+      u.onend = u.onerror = () => el.classList.remove('playing');
+    }
+    synth.speak(u);
+  }
+
+  /* ---------- Fraser ---------- */
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function renderChips() {
+    const chips = [['all', 'Alla'], ...DATA.map(c => [c.id, c.label])];
+    $('#chips').innerHTML = chips.map(([id, l]) =>
+      `<button class="chip" data-cat="${id}" aria-pressed="${id === cat}">${l}</button>`).join('');
+  }
+
+  function renderList() {
+    const q = $('#q').value.trim().toLowerCase();
+    let html = '';
+    for (const c of DATA) {
+      if (cat !== 'all' && cat !== c.id) continue;
+      const items = c.items.filter(p => !q ||
+        p[0].toLowerCase().includes(q) || rom(p).toLowerCase().includes(q) || thai(p).includes(q));
+      if (!items.length) continue;
+      if (cat === 'all') html += `<h2>${c.label}</h2>`;
+      html += items.map(p => `
+        <button class="phrase" data-say="${esc(thai(p))}">
+          <span class="body">
+            <span class="sv">${esc(p[0])}</span><br>
+            <span class="th">${esc(thai(p))}</span><br>
+            <span class="rom">${esc(rom(p))}</span>
+          </span>
+          <span class="play" aria-hidden="true">▶</span>
+        </button>`).join('');
+    }
+    $('#list').innerHTML = html || '<p class="empty">Inga fraser hittades.</p>';
+  }
+
+  $('#chips').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    cat = b.dataset.cat; renderChips(); renderList(); scrollTo({ top: 0 });
+  });
+  $('#q').addEventListener('input', renderList);
+  $('#list').addEventListener('click', e => {
+    const b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say, b);
+  });
+
+  /* ---------- Man/kvinna ---------- */
+  function setGender(g) {
+    gender = g; store.set('thai-gender', g);
+    $('#g-m').setAttribute('aria-pressed', g === 'm');
+    $('#g-f').setAttribute('aria-pressed', g === 'f');
+    renderLearn();
+    renderList();
+    if (quizItem) renderQuiz(quizItem, true);
+  }
+  $('#g-m').onclick = () => setGender('m');
+  $('#g-f').onclick = () => setGender('f');
+
+  /* Intro-texten använder {k}; fyll i den */
+  const learnTpl = $('#tab-learn').innerHTML;
+  function renderLearn() {
+    $('#tab-learn').innerHTML = learnTpl.replace(/\{k\}/g, GENDER[gender].k[0]);
+  }
+
+  /* ---------- Quiz ---------- */
+  const pool = [...new Map(DATA.flatMap(c => c.items).map(p => [p[0], p])).values()];
+  let quizItem = null, answered = false, right = 0, total = 0;
+
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  function newQuestion() {
+    quizItem = pool[Math.floor(Math.random() * pool.length)];
+    const wrong = shuffle(pool.filter(p => p[0] !== quizItem[0])).slice(0, 3);
+    quizItem.opts = shuffle([quizItem, ...wrong]).map(p => p[0]);
+    answered = false;
+    renderQuiz(quizItem);
+  }
+  function renderQuiz(p, keep) {
+    $('#q-th').textContent = thai(p);
+    $('#q-rom').textContent = rom(p);
+    if (!keep) {
+      $('#opts').innerHTML = p.opts.map(o => `<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('');
+      $('#next').hidden = true;
+    }
+    $('#score').textContent = total ? `Rätt: ${right} av ${total}` : 'Vad betyder frasen?';
+  }
+  $('#opts').addEventListener('click', e => {
+    const b = e.target.closest('.opt'); if (!b || answered) return;
+    answered = true; total++;
+    const ok = b.dataset.a === quizItem[0];
+    if (ok) right++;
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) document.querySelectorAll('.opt').forEach(o => { if (o.dataset.a === quizItem[0]) o.classList.add('right'); });
+    $('#score').textContent = `Rätt: ${right} av ${total}`;
+    $('#next').hidden = false;
+  });
+  $('#next').onclick = newQuestion;
+  $('#q-play').onclick = () => quizItem && speak(thai(quizItem));
+
+  /* ---------- Flikar ---------- */
+  function show(tab) {
+    for (const t of ['learn', 'phrases', 'quiz']) {
+      $('#tab-' + t).hidden = t !== tab;
+      $('#n-' + t).setAttribute('aria-selected', t === tab);
+    }
+    if (tab === 'quiz' && !quizItem) newQuestion();
+    scrollTo({ top: 0 });
+  }
+  document.addEventListener('click', e => {
+    const n = e.target.closest('[data-tab]'); if (n) return show(n.dataset.tab);
+    const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto);
+  });
+
+  renderChips();
+  setGender(gender);
+})();
+</script>
+</body>
+</html>
