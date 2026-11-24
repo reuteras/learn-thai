@@ -29,6 +29,7 @@ jobs:
         uses: super-linter/super-linter/slim@v8.0.0
         env:
           DEFAULT_BRANCH: main
+          LOG_LEVEL: DEBUG
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Lint the whole repo on pushes to main, only changed files in PRs
           VALIDATE_ALL_CODEBASE: ${{ github.event_name == 'push' }}
