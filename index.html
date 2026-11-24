@@ -128,6 +128,12 @@
         opacity: 0.85;
         font-size: 0.75rem;
       }
+      fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+      }
       .seg {
         display: inline-flex;
         background: rgba(255, 255, 255, 0.2);
@@ -694,11 +700,11 @@
     <script src="theme-init.js"></script>
     <header>
       <h1>Thai för resan<small>Fraser med ljud</small></h1>
-      <div class="seg" role="group" aria-label="Jag är">
-        <button id="g-m" aria-pressed="true">Man</button>
-        <button id="g-f" aria-pressed="false">Kvinna</button>
-      </div>
-      <button class="gear" id="open-settings" aria-label="Inställningar">⚙</button>
+      <fieldset class="seg" aria-label="Jag är">
+        <button type="button" id="g-m" aria-pressed="true">Man</button>
+        <button type="button" id="g-f" aria-pressed="false">Kvinna</button>
+      </fieldset>
+      <button type="button" class="gear" id="open-settings" aria-label="Inställningar">⚙</button>
     </header>
 
     <main>
@@ -818,14 +824,14 @@
           <p class="muted small">Öppna sidan en gång med internet först så att allt sparas.</p>
         </div>
 
-        <button class="btn" data-goto="phrases">Till fraserna →</button>
+        <button type="button" class="btn" data-goto="phrases">Till fraserna →</button>
       </section>
 
       <!-- FRASER -->
       <section id="tab-phrases" hidden>
         <div class="tools">
           <input type="search" id="q" placeholder="Sök, t.ex. vatten, rum, notan…" aria-label="Sök fraser" autocomplete="off" />
-          <div class="chips" id="chips" role="group" aria-label="Kategori"></div>
+          <fieldset class="chips" id="chips" aria-label="Kategori"></fieldset>
         </div>
         <div id="list"></div>
       </section>
@@ -837,35 +843,35 @@
         <div class="note small">Automatisk översättning kan bli fel. Kontrollera viktiga meningar (allergier, nödsituationer) med en person. Texten skickas till tjänsten MyMemory för översättning, och tal hanteras av webbläsarens taligenkänning (t.ex. Google i Chrome eller Apple i Safari).</div>
         <div class="t-head">
           <label for="t-in" class="muted">Skriv eller tala svenska:</label>
-          <button class="chip" id="t-mic">🎤 Tala</button>
+          <button type="button" class="chip" id="t-mic">🎤 Tala</button>
         </div>
         <textarea id="t-in" maxlength="300" placeholder="t.ex. Kan vi få ett bord på terrassen?" lang="sv"></textarea>
         <p id="t-mic-status" hidden aria-live="polite"></p>
         <div class="t-opts">
           <label><input type="checkbox" id="t-polite" checked /> Lägg till ครับ/ค่ะ</label>
         </div>
-        <button class="btn" id="t-go">Översätt</button>
+        <button type="button" class="btn" id="t-go">Översätt</button>
         <div class="card t-result" id="t-out" hidden aria-live="polite"></div>
         <div id="t-hist"></div>
 
         <h2>Thai → svenska</h2>
         <p class="muted" id="rec-support">Tryck på knappen, låt personen tala thai nära mikrofonen och få texten på svenska.</p>
-        <button class="btn" id="rec-btn">🎤 Spela in thai</button>
+        <button type="button" class="btn" id="rec-btn">🎤 Spela in thai</button>
         <div class="card t-result" id="rec-out" hidden aria-live="polite"></div>
       </section>
 
       <!-- ÖVA -->
       <section id="tab-quiz" hidden>
         <h2>Öva</h2>
-        <div class="segbar" id="q-modes" role="group" aria-label="Typ av övning">
-          <button data-mode="th" aria-pressed="true">Thai → sv</button>
-          <button data-mode="sv" aria-pressed="false">Sv → thai</button>
-          <button data-mode="listen" aria-pressed="false">Lyssna</button>
-        </div>
+        <fieldset class="segbar" id="q-modes" aria-label="Typ av övning">
+          <button type="button" data-mode="th" aria-pressed="true">Thai → sv</button>
+          <button type="button" data-mode="sv" aria-pressed="false">Sv → thai</button>
+          <button type="button" data-mode="listen" aria-pressed="false">Lyssna</button>
+        </fieldset>
         <p class="score" id="score"></p>
         <div class="card q-prompt" id="q-prompt"></div>
         <div class="opts" id="opts"></div>
-        <button class="btn" id="next" hidden>Nästa →</button>
+        <button type="button" class="btn" id="next" hidden>Nästa →</button>
         <p class="muted small" style="margin-top: 14px">Fraser du svarar fel på kommer tillbaka oftare tills du kan dem.</p>
       </section>
     </main>
@@ -878,8 +884,8 @@
         <div class="show-sv" id="show-sv"></div>
       </div>
       <div class="show-acts">
-        <button class="btn" id="show-play">🔊 Spela upp</button>
-        <button class="btn ghost" id="show-close">Stäng</button>
+        <button type="button" class="btn" id="show-play">🔊 Spela upp</button>
+        <button type="button" class="btn ghost" id="show-close">Stäng</button>
       </div>
     </div>
 
@@ -888,36 +894,36 @@
       <div class="settings-body">
         <h2 id="settings-title">Inställningar</h2>
         <h3>Tema</h3>
-        <div class="segbar" role="group" aria-label="Tema">
-          <button data-theme-set="auto" aria-pressed="true">Auto</button>
-          <button data-theme-set="light" aria-pressed="false">Ljust</button>
-          <button data-theme-set="dark" aria-pressed="false">Mörkt</button>
-        </div>
+        <fieldset class="segbar" aria-label="Tema">
+          <button type="button" data-theme-set="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-set="light" aria-pressed="false">Ljust</button>
+          <button type="button" data-theme-set="dark" aria-pressed="false">Mörkt</button>
+        </fieldset>
         <p class="muted small" style="margin-top: 6px">Auto följer telefonens inställning.</p>
         <h3>Textstorlek</h3>
-        <div class="segbar" role="group" aria-label="Textstorlek">
-          <button data-size-set="m" aria-pressed="true">Normal</button>
-          <button data-size-set="l" aria-pressed="false">Stor</button>
-          <button data-size-set="xl" aria-pressed="false">Större</button>
-        </div>
+        <fieldset class="segbar" aria-label="Textstorlek">
+          <button type="button" data-size-set="m" aria-pressed="true">Normal</button>
+          <button type="button" data-size-set="l" aria-pressed="false">Stor</button>
+          <button type="button" data-size-set="xl" aria-pressed="false">Större</button>
+        </fieldset>
         <h3>Visning och ljud</h3>
         <label class="setting"><input type="checkbox" id="set-rom" checked /> Visa uttal (latinska bokstäver)</label>
         <label class="setting" style="margin-top: 8px"><input type="checkbox" id="set-slow" /> Spela upp långsammare</label>
         <h3>Övning</h3>
-        <button class="chip" id="reset-stats">Nollställ övningsstatistik</button>
+        <button type="button" class="chip" id="reset-stats">Nollställ övningsstatistik</button>
         <h3>Offline</h3>
         <p class="muted small" id="offline-status">Kontrollerar…</p>
       </div>
       <div class="settings-foot">
-        <button class="btn" id="close-settings">Klar</button>
+        <button type="button" class="btn" id="close-settings">Klar</button>
       </div>
     </dialog>
 
     <nav role="tablist" aria-label="Huvudmeny">
-      <button role="tab" id="n-learn" aria-selected="true" data-tab="learn"><span>📖</span>Lär dig</button>
-      <button role="tab" id="n-phrases" aria-selected="false" data-tab="phrases"><span>💬</span>Fraser</button>
-      <button role="tab" id="n-translate" aria-selected="false" data-tab="translate"><span>🌐</span>Översätt</button>
-      <button role="tab" id="n-quiz" aria-selected="false" data-tab="quiz"><span>🎯</span>Öva</button>
+      <button type="button" role="tab" id="n-learn" aria-selected="true" data-tab="learn"><span>📖</span>Lär dig</button>
+      <button type="button" role="tab" id="n-phrases" aria-selected="false" data-tab="phrases"><span>💬</span>Fraser</button>
+      <button type="button" role="tab" id="n-translate" aria-selected="false" data-tab="translate"><span>🌐</span>Översätt</button>
+      <button type="button" role="tab" id="n-quiz" aria-selected="false" data-tab="quiz"><span>🎯</span>Öva</button>
     </nav>
     <script src="data.js"></script>
     <script src="app.js"></script>
