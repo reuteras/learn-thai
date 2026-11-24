@@ -1,10 +1,28 @@
 ---
+# From dev-docs templates/github/dependabot.yml: 7-day cooldown, one grouped
+# PR per ecosystem. No package manager: the app has no dependencies.
 version: 2
 updates:
-  # Keeps actions/checkout and super-linter up to date
-  - package-ecosystem: github-actions
-    directory: /
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: weekly
+      interval: "daily"
+    cooldown:
+      default-days: 7
     commit-message:
-      prefix: ci
+      prefix: "ci"
+    groups:
+      actions-deps:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "pre-commit"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    cooldown:
+      default-days: 7
+    groups:
+      pre-commit-deps:
+        patterns:
+          - "*"
