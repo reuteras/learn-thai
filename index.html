@@ -48,6 +48,9 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
   .note { background: var(--warn); color: var(--warn-ink); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: .92rem; }
   .th { font-size: 1.35rem; line-height: 1.4; }
+  a.say { color: inherit; text-decoration: underline dotted var(--accent); text-underline-offset: 4px; cursor: pointer; }
+  a.say::after { content: " 🔊"; font-size: .7em; text-decoration: none; display: inline-block; }
+  a.say.playing { background: var(--accent-soft); border-radius: 4px; }
   .rom { color: var(--accent); font-weight: 600; }
   .muted { color: var(--muted); }
   ul { padding-left: 20px; margin: 6px 0; }
@@ -209,7 +212,7 @@
     <h2>Övningsquiz</h2>
     <p class="score" id="score"></p>
     <div class="card q-prompt">
-      <div class="th" id="q-th"></div>
+      <a href="#" class="th say" role="button" id="q-th"></a>
       <span class="rom" id="q-rom"></span>
       <button class="chip" id="q-play" style="margin-top:10px">🔊 Lyssna</button>
     </div>
@@ -416,14 +419,14 @@
       if (!items.length) continue;
       if (cat === 'all') html += `<h2>${c.label}</h2>`;
       html += items.map(p => `
-        <button class="phrase" data-say="${esc(thai(p))}">
+        <div class="phrase" role="button" tabindex="0" data-say="${esc(thai(p))}">
           <span class="body">
             <span class="sv">${esc(p[0])}</span><br>
-            <span class="th">${esc(thai(p))}</span><br>
+            <a href="#" class="th say" role="button" data-say="${esc(thai(p))}">${esc(thai(p))}</a><br>
             <span class="rom">${esc(rom(p))}</span>
           </span>
           <span class="play" aria-hidden="true">▶</span>
-        </button>`).join('');
+        </div>`).join('');
     }
     $('#list').innerHTML = html || '<p class="empty">Inga fraser hittades.</p>';
   }
@@ -433,8 +436,12 @@
     cat = b.dataset.cat; renderChips(); renderList(); scrollTo({ top: 0 });
   });
   $('#q').addEventListener('input', renderList);
-  $('#list').addEventListener('click', e => {
-    const b = e.target.closest('[data-say]'); if (b) speak(b.dataset.say, b);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches('.phrase')) e.target.click();
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-say]'); if (!b) return;
+    e.preventDefault(); speak(b.dataset.say, b);
   });
 
   /* ---------- Man/kvinna ---------- */
@@ -452,7 +459,10 @@
   /* Intro-texten använder {k}; fyll i den */
   const learnTpl = $('#tab-learn').innerHTML;
   function renderLearn() {
-    $('#tab-learn').innerHTML = learnTpl.replace(/\{k\}/g, GENDER[gender].k[0]);
+    $('#tab-learn').innerHTML = learnTpl
+      .replace(/\{k\}/g, GENDER[gender].k[0])
+      .replace(/<span class="th">([^<]*)<\/span>/g,
+        (_, t) => `<a href="#" class="th say" role="button" data-say="${esc(t)}">${t}</a>`);
   }
 
   /* ---------- Quiz ---------- */
@@ -469,7 +479,7 @@
     renderQuiz(quizItem);
   }
   function renderQuiz(p, keep) {
-    $('#q-th').textContent = thai(p);
+    $('#q-th').textContent = thai(p); $('#q-th').dataset.say = thai(p);
     $('#q-rom').textContent = rom(p);
     if (!keep) {
       $('#opts').innerHTML = p.opts.map(o => `<button class="opt" data-a="${esc(o)}">${esc(o)}</button>`).join('');
