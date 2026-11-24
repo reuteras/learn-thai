@@ -1,5 +1,6 @@
 /* Thai för resan – logik. Data finns i data.js (window.THAI_DATA). */
 (() => {
+  // biome-ignore lint/suspicious/noRedundantUseStrict: loaded with a classic <script>, not as a module, so this is what turns strict mode on
   "use strict";
 
   const { GENDER, CATEGORIES } = window.THAI_DATA;
@@ -50,7 +51,7 @@
     return it;
   };
   for (const c of CATEGORIES) {
-    c.items = c.items.map((p) => register({ id: "p:" + p[1] + "|" + p[0], sv: p[0], th: p[1], rom: p[2] || "" }));
+    c.items = c.items.map((p) => register({ id: `p:${p[1]}|${p[0]}`, sv: p[0], th: p[1], rom: p[2] || "" }));
   }
 
   let gender = store.get("thai-gender", "m");
@@ -81,13 +82,17 @@
     root.classList.toggle("no-rom", !settings.rom);
     const accent = getComputedStyle(root).getPropertyValue("--accent").trim();
     $('meta[name="theme-color"]').setAttribute("content", accent || "#0f766e");
-    $$("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === settings.theme)));
-    $$("[data-size-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.sizeSet === settings.size)));
+    $$("[data-theme-set]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.themeSet === settings.theme));
+    });
+    $$("[data-size-set]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.sizeSet === settings.size));
+    });
     $("#set-rom").checked = settings.rom;
     $("#set-slow").checked = settings.slow;
   }
   const darkMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  if (darkMq && darkMq.addEventListener) darkMq.addEventListener("change", applySettings);
+  if (darkMq?.addEventListener) darkMq.addEventListener("change", applySettings);
 
   const dlg = $("#settings");
   $("#open-settings").addEventListener("click", () => {
@@ -248,7 +253,7 @@
     $("#show").hidden = false;
     document.body.classList.add("noscroll");
     history.pushState({ show: true }, "");
-    if (navigator.wakeLock && navigator.wakeLock.request) {
+    if (navigator.wakeLock?.request) {
       navigator.wakeLock
         .request("screen")
         .then((l) => {
@@ -269,7 +274,7 @@
     showing = null;
   }
   function closeShow() {
-    if (history.state && history.state.show) history.back();
+    if (history.state?.show) history.back();
     else hideShow();
   }
   $("#show-close").addEventListener("click", closeShow);
@@ -380,7 +385,9 @@
         return `<button class="opt${cls}" data-i="${i}" aria-disabled="${quiz.answered}">${label}</button>`;
       })
       .join("");
-    $$("#q-modes [data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+    $$("#q-modes [data-mode]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+    });
     updateScore();
   }
   $("#opts").addEventListener("click", (e) => {
@@ -477,9 +484,9 @@
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 10000);
     try {
-      const url = "https://api.mymemory.translated.net/get?langpair=" + pair + "&q=" + encodeURIComponent(text);
+      const url = `https://api.mymemory.translated.net/get?langpair=${pair}&q=${encodeURIComponent(text)}`;
       const res = await fetch(url, { signal: ctrl.signal });
-      if (!res.ok) throw new Error("http " + res.status);
+      if (!res.ok) throw new Error(`http ${res.status}`);
       const data = await res.json();
       const raw = data && data.responseData && data.responseData.translatedText;
       if (Number(data.responseStatus) !== 200 || !raw || /MYMEMORY WARNING/i.test(raw)) throw new Error("quota");
@@ -501,11 +508,13 @@
   }
 
   /* Historik över egna översättningar */
-  const trItem = (sv, th) => register({ id: "t:" + th, sv, th, rom: "" });
+  const trItem = (sv, th) => register({ id: `t:${th}`, sv, th, rom: "" });
   let hist = store.getJSON("thai-history", []);
   if (!Array.isArray(hist)) hist = [];
   hist = hist.filter((h) => h && typeof h.sv === "string" && typeof h.th === "string").slice(0, 15);
-  hist.forEach((h) => trItem(h.sv, h.th));
+  hist.forEach((h) => {
+    trItem(h.sv, h.th);
+  });
   function renderHistory() {
     const el = $("#t-hist");
     if (!hist.length) {
@@ -592,7 +601,7 @@
     micStatus("Tips: använd tangentbordets mikrofonknapp för att tala in text.");
   } else {
     let base = "";
-    const join = (txt) => ((base ? base + " " : "") + txt).slice(0, 300);
+    const join = (txt) => (base ? `${base} ${txt}` : txt).slice(0, 300);
     micBtn.addEventListener("click", () => {
       if (!active || active.owner !== "sv") base = $("#t-in").value.trim();
       listen("sv", "sv-SE", {
@@ -674,8 +683,8 @@
   const TABS = ["learn", "phrases", "translate", "quiz"];
   function showTab(tab) {
     for (const t of TABS) {
-      $("#tab-" + t).hidden = t !== tab;
-      $("#n-" + t).setAttribute("aria-selected", String(t === tab));
+      $(`#tab-${t}`).hidden = t !== tab;
+      $(`#n-${t}`).setAttribute("aria-selected", String(t === tab));
     }
     if (tab === "quiz" && !quiz) newQuestion();
     scrollTo({ top: 0 });

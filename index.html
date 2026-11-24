@@ -102,6 +102,7 @@
         overflow: hidden;
       }
       [hidden] {
+        /* biome-ignore lint/complexity/noImportantStyles: hidden must win over every display rule */
         display: none !important;
       }
       header {
@@ -229,6 +230,7 @@
         font-weight: 600;
       }
       .no-rom .rom-opt {
+        /* biome-ignore lint/complexity/noImportantStyles: the setting must hide the pronunciation whatever its display rule */
         display: none !important;
       }
       .muted {
@@ -656,7 +658,7 @@
         padding: 0 18px 18px;
       }
 
-      nav {
+      .tabbar {
         position: fixed;
         left: 0;
         right: 0;
@@ -667,7 +669,7 @@
         border-top: 1px solid var(--line);
         padding-bottom: env(safe-area-inset-bottom);
       }
-      nav button {
+      .tabbar button {
         flex: 1;
         border: 0;
         background: transparent;
@@ -682,11 +684,11 @@
         justify-content: center;
         gap: 2px;
       }
-      nav button span {
+      .tabbar button span {
         font-size: 1.35rem;
         line-height: 1;
       }
-      nav button[aria-selected="true"] {
+      .tabbar button[aria-selected="true"] {
         color: var(--accent);
         font-weight: 700;
       }
@@ -919,12 +921,12 @@
       </div>
     </dialog>
 
-    <nav role="tablist" aria-label="Huvudmeny">
+    <div class="tabbar" role="tablist" aria-label="Huvudmeny">
       <button type="button" role="tab" id="n-learn" aria-selected="true" data-tab="learn"><span>📖</span>Lär dig</button>
       <button type="button" role="tab" id="n-phrases" aria-selected="false" data-tab="phrases"><span>💬</span>Fraser</button>
       <button type="button" role="tab" id="n-translate" aria-selected="false" data-tab="translate"><span>🌐</span>Översätt</button>
       <button type="button" role="tab" id="n-quiz" aria-selected="false" data-tab="quiz"><span>🎯</span>Öva</button>
-    </nav>
+    </div>
     <script src="data.js"></script>
     <script src="app.js"></script>
   </body>
