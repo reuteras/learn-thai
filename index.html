@@ -427,6 +427,21 @@
       .t-error {
         color: var(--bad);
       }
+      .btn.listening {
+        background: var(--bad);
+        color: #fff;
+        animation: pulse 1.2s infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.7;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn.listening {
+          animation: none;
+        }
+      }
       .btn[disabled] {
         opacity: 0.6;
       }
@@ -525,7 +540,7 @@
       <section id="tab-translate" hidden>
         <h2>Översätt egen mening</h2>
         <div class="note">
-          Automatisk översättning kan bli fel. Kontrollera viktiga meningar (allergier, nödsituationer) med en person. Texten du skriver skickas till tjänsten MyMemory för översättning.
+          Automatisk översättning kan bli fel. Kontrollera viktiga meningar (allergier, nödsituationer) med en person. Texten du skriver skickas till tjänsten MyMemory för översättning. Vid inspelning hanteras ljudet av webbläsarens taligenkänning (t.ex. Google i Chrome eller Apple i Safari).
         </div>
         <label for="t-in" class="muted">Skriv på svenska:</label>
         <textarea id="t-in" maxlength="300" placeholder="t.ex. Kan vi få ett bord på terrassen?" lang="sv"></textarea>
@@ -535,6 +550,11 @@
         </div>
         <button class="btn" id="t-go">Översätt</button>
         <div class="card t-result" id="t-out" hidden aria-live="polite"></div>
+
+        <h2>Förstå thai: spela in och få svenska</h2>
+        <p class="muted" id="rec-support">Tryck på knappen, låt personen tala thai nära mikrofonen och få texten på svenska.</p>
+        <button class="btn" id="rec-btn">🎤 Spela in thai</button>
+        <div class="card t-result" id="rec-out" hidden aria-live="polite"></div>
       </section>
 
       <!-- ÖVA -->
@@ -933,6 +953,30 @@
           return text.replace(/[\s.!?]+$/, "") + (question ? g.q[0] : g.k[0]);
         }
 
+        async function mmTranslate(text, pair) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 10000);
+          try {
+            const url = "https://api.mymemory.translated.net/get?langpair=" + pair + "&q=" + encodeURIComponent(text);
+            const res = await fetch(url, { signal: ctrl.signal });
+            if (!res.ok) throw new Error("http " + res.status);
+            const data = await res.json();
+            const raw = data && data.responseData && data.responseData.translatedText;
+            if (Number(data.responseStatus) !== 200 || !raw || /MYMEMORY WARNING/i.test(raw)) {
+              throw new Error("quota");
+            }
+            return decodeEntities(raw).trim();
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        function translateError(err) {
+          if (err.name === "AbortError") return "Översättningen tog för lång tid.";
+          if (err.message === "quota") return "Översättningstjänsten svarade inte just nu (gratisgränsen kan vara nådd). Försök igen senare.";
+          return "Kunde inte översätta. Kontrollera internetanslutningen och försök igen.";
+        }
+
         async function translate() {
           const input = $("#t-in").value.trim();
           const out = $("#t-out");
@@ -942,18 +986,8 @@
           $("#t-go").textContent = "Översätter…";
           out.hidden = false;
           out.innerHTML = '<p class="muted">Hämtar översättning…</p>';
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 10000);
           try {
-            const url = "https://api.mymemory.translated.net/get?langpair=sv|th&q=" + encodeURIComponent(input);
-            const res = await fetch(url, { signal: ctrl.signal });
-            if (!res.ok) throw new Error("http " + res.status);
-            const data = await res.json();
-            const raw = data && data.responseData && data.responseData.translatedText;
-            if (Number(data.responseStatus) !== 200 || !raw || /MYMEMORY WARNING/i.test(raw)) {
-              throw new Error("quota");
-            }
-            let th = decodeEntities(raw).trim();
+            let th = await mmTranslate(input, "sv|th");
             if ($("#t-polite").checked) th = withParticle(th, /\?\s*$/.test(input));
             out.innerHTML =
               '<a href="#" class="th say" role="button" data-say="' + esc(th) + '">' + esc(th) + "</a>" +
@@ -962,10 +996,8 @@
               '<p class="muted" style="margin: 10px 0 0">Ungefärlig maskinöversättning, uttal saknas.</p>';
             speak(th);
           } catch (err) {
-            const msg = err.name === "AbortError" ? "Översättningen tog för lång tid." : err.message === "quota" ? "Översättningstjänsten svarade inte just nu (gratisgränsen kan vara nådd). Försök igen senare." : "Kunde inte översätta. Kontrollera internetanslutningen och försök igen.";
-            out.innerHTML = '<p class="t-error">' + esc(msg) + "</p>";
+            out.innerHTML = '<p class="t-error">' + esc(translateError(err)) + "</p>";
           } finally {
-            clearTimeout(timer);
             translating = false;
             $("#t-go").disabled = false;
             $("#t-go").textContent = "Översätt";
@@ -990,6 +1022,89 @@
             );
           }
         });
+
+        /* ---------- Spela in thai -> svenska ---------- */
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recog = null;
+        const recBtn = $("#rec-btn");
+        const recOut = $("#rec-out");
+
+        function recStop() {
+          recBtn.classList.remove("listening");
+          recBtn.textContent = "🎤 Spela in thai";
+        }
+
+        function recShow(thaiText, html) {
+          recOut.hidden = false;
+          recOut.innerHTML = (thaiText ? '<p class="muted" style="margin: 0 0 6px">Thai: <span class="th" style="display: inline; font-size: 1.1rem">' + esc(thaiText) + "</span></p>" : "") + html;
+        }
+
+        if (!SR) {
+          recBtn.disabled = true;
+          $("#rec-support").textContent = "Din webbläsare stöder inte taligenkänning. Prova Chrome, Edge eller Safari.";
+        } else {
+          recBtn.onclick = () => {
+            if (recog) {
+              recog.stop();
+              return;
+            }
+            if (synth) synth.cancel();
+            recog = new SR();
+            recog.lang = "th-TH";
+            recog.interimResults = true;
+            recog.maxAlternatives = 1;
+            let finalText = "";
+            let heard = "";
+            let failed = false;
+            recog.onstart = () => {
+              recBtn.classList.add("listening");
+              recBtn.textContent = "⏹ Lyssnar… tryck för att stoppa";
+              recShow("", '<p class="muted">Lyssnar…</p>');
+            };
+            recog.onresult = (e) => {
+              heard = "";
+              for (let k = e.resultIndex; k < e.results.length; k++) {
+                if (e.results[k].isFinal) finalText += e.results[k][0].transcript;
+                else heard += e.results[k][0].transcript;
+              }
+              recShow(finalText + heard, '<p class="muted">Lyssnar…</p>');
+            };
+            recog.onerror = (e) => {
+              failed = true;
+              const msgs = {
+                "not-allowed": "Mikrofonen är blockerad. Tillåt mikrofon för sidan i webbläsarens inställningar.",
+                "service-not-allowed": "Mikrofonen är blockerad. Tillåt mikrofon för sidan i webbläsarens inställningar.",
+                "no-speech": "Jag hörde inget. Försök igen närmare mikrofonen.",
+                "audio-capture": "Hittade ingen mikrofon.",
+                network: "Taligenkänningen behöver internet. Kontrollera anslutningen.",
+              };
+              recShow("", '<p class="t-error">' + esc(msgs[e.error] || "Taligenkänningen misslyckades (" + e.error + ").") + "</p>");
+            };
+            recog.onend = async () => {
+              recog = null;
+              recStop();
+              const text = (finalText || heard).trim();
+              if (failed) return;
+              if (!text) {
+                recShow("", '<p class="t-error">Jag hörde inget. Försök igen närmare mikrofonen.</p>');
+                return;
+              }
+              recShow(text, '<p class="muted">Översätter…</p>');
+              try {
+                const sv = await mmTranslate(text, "th|sv");
+                recShow(text, '<span class="th" style="font-size: 1.4rem">' + esc(sv) + '</span><p class="muted" style="margin: 10px 0 0">Ungefärlig maskinöversättning. Kontrollera viktiga saker med personen.</p>');
+              } catch (err) {
+                recShow(text, '<p class="t-error">' + esc(translateError(err)) + "</p>");
+              }
+            };
+            try {
+              recog.start();
+            } catch {
+              recog = null;
+              recStop();
+            }
+          };
+        }
 
         /* ---------- Flikar ---------- */
         function show(tab) {
