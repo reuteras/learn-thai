@@ -1,0 +1,10 @@
+---
+version: 2
+updates:
+  # Keeps actions/checkout and super-linter up to date
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
