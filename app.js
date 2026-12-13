@@ -146,18 +146,69 @@
   } else {
     $("#voice-note").hidden = false;
   }
+  // Visar ett kort meddelande när uppläsningen misslyckas, i stället för att bara vara tyst.
+  let msgTimer = 0;
+  function speakMsg(text) {
+    const m = $("#speak-msg");
+    m.textContent = text;
+    m.hidden = false;
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => {
+      m.hidden = true;
+    }, 6000);
+  }
+  const NO_VOICE = "Ingen thailändsk röst hittades. Installera thailändska under enhetens inställningar för text-till-tal och ladda om sidan.";
+  // Referensen hindrar att Chrome slänger yttrandet innan det spelats klart.
+  let current = null;
+  let watchdog = 0;
   function speak(text, el) {
-    if (!synth || !text) return;
-    synth.cancel();
+    if (!text) return;
+    if (!synth) {
+      speakMsg("Den här webbläsaren kan inte läsa upp text.");
+      return;
+    }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "th-TH";
     if (voice) u.voice = voice;
     u.rate = settings.slow ? 0.6 : 0.9;
-    if (el) {
-      el.classList.add("playing");
-      u.onend = u.onerror = () => el.classList.remove("playing");
+    const done = () => {
+      clearTimeout(watchdog);
+      if (el) el.classList.remove("playing");
+      if (current === u) current = null;
+    };
+    u.onstart = () => clearTimeout(watchdog);
+    u.onend = done;
+    u.onerror = (e) => {
+      done();
+      // cancel() ger "interrupted"/"canceled" när nästa fras startar, det är inget fel.
+      if (e.error === "interrupted" || e.error === "canceled") return;
+      if (e.error === "language-unavailable" || e.error === "voice-unavailable" || !voice) speakMsg(NO_VOICE);
+      else if (e.error === "network") speakMsg("Rösten behöver internet och kunde inte nås. Försök igen när du är uppkopplad.");
+      else if (e.error === "not-allowed") speakMsg("Webbläsaren stoppade ljudet. Tryck på frasen en gång till.");
+      else speakMsg(`Uppläsningen misslyckades (${e.error || "okänt fel"}).`);
+    };
+    if (el) el.classList.add("playing");
+    clearTimeout(watchdog);
+    // Om inget har börjat låta efter några sekunder har motorn tappat yttrandet tyst.
+    watchdog = setTimeout(() => {
+      if (current === u && !synth.speaking) {
+        done();
+        synth.cancel();
+        speakMsg(voice ? "Ljudet startade inte. Kontrollera att ljudet är på och försök igen." : NO_VOICE);
+      }
+    }, 3000);
+    current = u;
+    // Chrome kan fastna i pausat läge, t.ex. efter att fliken legat i bakgrunden.
+    if (synth.paused) synth.resume();
+    if (synth.speaking || synth.pending) {
+      // Chrome tappar ibland ett yttrande som läggs direkt efter cancel(), så vänta en stund.
+      synth.cancel();
+      setTimeout(() => {
+        if (current === u) synth.speak(u);
+      }, 80);
+    } else {
+      synth.speak(u);
     }
-    synth.speak(u);
   }
 
   /* ---------- Favoriter ---------- */
