@@ -2,7 +2,7 @@
  * Strategi: visa sparad version direkt och hämta en ny i bakgrunden
  * (nästa gång sidan öppnas syns uppdateringen). Översättnings-API:et
  * (annan domän) hanteras inte här och kräver alltid internet. */
-const CACHE = "thai-v2";
+const CACHE = "thai-v3";
 const ASSETS = ["./", "index.html", "theme-init.js", "app.js", "data.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", (event) => {

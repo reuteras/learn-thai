@@ -221,6 +221,16 @@
         margin-bottom: 12px;
         font-size: 0.92rem;
       }
+      #speak-msg {
+        position: fixed;
+        left: 50%;
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: min(92vw, 480px);
+        z-index: 1000;
+        margin: 0;
+        box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+      }
       .th {
         font-size: var(--th);
         line-height: 1.4;
@@ -710,6 +720,7 @@
     </header>
 
     <main>
+      <p class="note" id="speak-msg" hidden role="status" aria-live="polite"></p>
       <div class="note" id="voice-note" hidden>Din enhet verkar sakna en thailändsk röst, så ljudet kan saknas eller låta fel. Installera thailändska under enhetens inställningar för text-till-tal. Uttalet i texten fungerar ändå.</div>
 
       <!-- LÄR DIG -->
