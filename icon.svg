@@ -1,8 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <title>Thai för resan</title>
+  <defs>
+    <clipPath id="se"><path d="M132 104H300A36 36 0 0 1 336 140V218A36 36 0 0 1 300 254H176L112 300L136 254H132A36 36 0 0 1 96 218V140A36 36 0 0 1 132 104Z"/></clipPath>
+    <clipPath id="th"><path d="M212 216H380A36 36 0 0 1 416 252V330A36 36 0 0 1 380 366H376L392 408L336 366H212A36 36 0 0 1 176 330V252A36 36 0 0 1 212 216Z"/></clipPath>
+  </defs>
   <rect width="512" height="512" rx="112" fill="#0f766e"/>
-  <path d="M136 150h240a40 40 0 0 1 40 40v120a40 40 0 0 1-40 40H250l-74 58v-58h-40a40 40 0 0 1-40-40V190a40 40 0 0 1 40-40z" fill="#fff"/>
-  <circle cx="196" cy="250" r="22" fill="#0f766e"/>
-  <circle cx="256" cy="250" r="22" fill="#0f766e"/>
-  <circle cx="316" cy="250" r="22" fill="#0f766e"/>
+  <g clip-path="url(#se)">
+    <rect x="80" y="90" width="270" height="220" fill="#006aa7"/>
+    <rect x="171" y="90" width="30" height="220" fill="#fecc00"/>
+    <rect x="80" y="164" width="270" height="30" fill="#fecc00"/>
+  </g>
+  <path d="M132 104H300A36 36 0 0 1 336 140V218A36 36 0 0 1 300 254H176L112 300L136 254H132A36 36 0 0 1 96 218V140A36 36 0 0 1 132 104Z" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
+  <g clip-path="url(#th)">
+    <rect x="160" y="200" width="270" height="220" fill="#a51931"/>
+    <rect x="160" y="241" width="270" height="100" fill="#f4f5f8"/>
+    <rect x="160" y="266" width="270" height="50" fill="#2d2a4a"/>
+  </g>
+  <path d="M212 216H380A36 36 0 0 1 416 252V330A36 36 0 0 1 380 366H376L392 408L336 366H212A36 36 0 0 1 176 330V252A36 36 0 0 1 212 216Z" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round"/>
 </svg>
