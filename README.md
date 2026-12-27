@@ -1,5 +1,7 @@
 # learn-thai
 
+<img src="assets/logo.png" alt="learn-thai icon" width="96">
+
 Mobilanpassad webbapp för att lära sig grundläggande thailändska inför en resa:
 fraser med uttal och uppläsning, översättning och övningar. Fungerar offline.
 
