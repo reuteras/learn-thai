@@ -56,12 +56,27 @@ jobs:
           VALIDATE_MARKDOWN_PRETTIER: false
           VALIDATE_YAML_PRETTIER: false
 
+  # Uses the Node.js that comes with the runner: no npm, no packages.
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run tests
+        run: node --test tests/*.test.js
+
   # The required check (ruleset required-checks) that Dependabot auto-merge
   # waits for; see dev-docs docs/github.md.
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [lint]
+    needs: [lint, test]
     runs-on: ubuntu-latest
     permissions: {}
     steps:

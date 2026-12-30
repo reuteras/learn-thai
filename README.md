@@ -55,6 +55,7 @@ Ingen build, inga beroenden: ren HTML, CSS och JavaScript.
 | `theme-init.js` | Sätter tema och textstorlek innan sidan ritas |
 | `sw.js` | Service worker för offline-läge |
 | `manifest.webmanifest`, `icon*`, `apple-touch-icon.png` | Installation på hemskärmen |
+| `tests/` | Tester, körs med Node.js utan npm-paket |
 
 Kör lokalt (service worker och taligenkänning kräver `localhost` eller HTTPS):
 
@@ -86,8 +87,11 @@ ska fungera offline, lägg den i `ASSETS` och höj `CACHE` (t.ex. `thai-v2` →
 
 - Lokalt: `pre-commit install` en gång, sedan körs kontrollerna vid varje
   commit (eller `pre-commit run --all-files`).
-- CI kör super-linter på push och pull requests
+- CI kör super-linter och testerna på push och pull requests
   (`.github/workflows/linter.yml`). Prettier är avstängt.
+- Testerna kan köras lokalt med `node --test tests/*.test.js`. De kontrollerar
+  fraserna i `data.js`, offline-läget och logiken i `app.js` mot en enkel
+  låtsaswebbläsare (`tests/dom.js`), utan nätverk.
 - Dependabot håller actions och pre-commit-hooks uppdaterade, med en veckas
   väntetid.
 - Sidan har en Content-Security-Policy i `index.html`: inga inline-skript,

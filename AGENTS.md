@@ -10,6 +10,8 @@ Pages from `main`. Follows `dev-docs` (`docs/web.md`, `docs/github.md`).
 - `index.html`: markup and all CSS. `app.js`: logic. `data.js`: phrases as
   `[svenska, thai, uttal]` with `{k}`, `{q}`, `{me}` placeholders.
   `theme-init.js`: runs before first paint. `sw.js`: offline cache.
+- `tests/`: run with Node's built-in test runner. `tests/dom.js` is a small
+  DOM with only what `app.js` uses; extend it instead of adding jsdom.
 - UI text, comments and README are in Swedish.
 
 ## Rules
@@ -28,7 +30,8 @@ Pages from `main`. Follows `dev-docs` (`docs/web.md`, `docs/github.md`).
 - Local: `pre-commit run --all-files` (hygiene hooks, betterleaks,
   markdownlint).
 - CI only, never locally: super-linter (Biome lint, ESLint, htmlhint and
-  more) in `.github/workflows/linter.yml`. Prettier and codespell are off
+  more) and the tests (`node --test tests/*.test.js`) in
+  `.github/workflows/linter.yml`. Prettier and codespell are off
   on purpose. Biome rules to follow are listed in `dev-docs` `docs/web.md`.
 - Manual: `python3 -m http.server 8000`, open <http://localhost:8000/>, check
   the browser console for CSP errors.
