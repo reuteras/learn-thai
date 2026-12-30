@@ -525,6 +525,7 @@
       rec.start();
     } catch {
       if (active === st) active = null;
+      h.onError("Taligenkänningen kunde inte starta. Försök igen.");
       h.onEnd("", true, false);
     }
   }

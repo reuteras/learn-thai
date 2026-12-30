@@ -1,7 +1,7 @@
 /* Testar app.js mot den riktiga index.html och data.js. */
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { knownBug, loadData, reply, settle, startApp } = require("./helpers.js");
+const { loadData, reply, settle, startApp } = require("./helpers.js");
 
 const { CATEGORIES } = loadData();
 const total = CATEGORIES.reduce((n, c) => n + c.items.length, 0);
@@ -543,11 +543,18 @@ test("utan taligenkänning visas ett tips", () => {
   assert.match(app.$("#rec-support").textContent, /stöder inte taligenkänning/);
 });
 
-knownBug("ett meddelande visas om taligenkänningen inte kan starta", () => {
+test("ett meddelande visas om taligenkänningen inte kan starta", () => {
   const app = startApp();
   app.Recognition.startError = new Error("InvalidStateError");
   app.click("#rec-btn");
-  assert.ok(app.$("#rec-out .t-error"));
+  assert.match(app.$("#rec-out .t-error").textContent, /kunde inte starta/);
+  app.click("#t-mic");
+  assert.match(app.$("#t-mic-status").textContent, /kunde inte starta/);
+  assert.match(app.$("#t-mic").textContent, /Tala/);
+
+  app.Recognition.startError = null;
+  app.click("#t-mic");
+  assert.match(app.$("#t-mic-status").textContent, /Lyssnar/, "ett nytt försök fungerar");
 });
 
 /* ---------- Övning ---------- */
